@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefing — Presença Certa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0A0A0A;
+    --gold: #C9A020;
+    --gold-light: #E8C547;
+    --cream: #F0EDE4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2rem 1rem 5rem;
+  }
+
+  .logo-area {
+    display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown .6s ease both;
+  }
+  .logo-pc {
+    width: 48px; height: 48px;
+    border: 2px solid var(--gold); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--gold); letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--cream); opacity: .65;
+  }
+
+  .form-card {
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    width: 100%; max-width: 580px; overflow: hidden;
+    animation: fadeUp .7s ease both;
+  }
+
+  /* HEADER */
+  .form-header { padding: 2rem 2.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .step-indicator { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .step-dot { height: 3px; flex: 1; border-radius: 2px; background: rgba(255,255,255,0.1); transition: background .3s; }
+  .step-dot.active { background: var(--gold); }
+  .step-dot.done   { background: rgba(201,160,32,0.4); }
+  .step-label { font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .step-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 500; color: var(--cream); line-height: 1.3; }
+  .step-desc  { font-size: 13px; color: rgba(240,237,228,0.65); margin-top: 6px; line-height: 1.6; }
+
+  /* BODY */
+  .form-body { padding: 2rem 2.5rem; }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+  .field { margin-bottom: 1.4rem; }
+
+  label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: rgba(240,237,228,0.75);
+    margin-bottom: 8px;
+  }
+  .req { color: var(--gold); }
+  .opt {
+    font-size: 9px; font-weight: 500;
+    letter-spacing: .04em; text-transform: uppercase;
+    color: rgba(240,237,228,0.35);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 7px; border-radius: 20px;
+  }
+
+  input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea, select {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+    padding: 13px 16px; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: border-color .2s, background .2s;
+    outline: none; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gold); background: rgba(201,160,32,0.04);
+  }
+  input::placeholder, textarea::placeholder { color: rgba(240,237,228,0.22); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* hint mais legível */
+  .hint { font-size: 12px; color: rgba(240,237,228,0.52); margin-top: 7px; line-height: 1.55; }
+
+  /* radio */
+  .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .radio-opt { flex: 1; min-width: 100px; }
+  .radio-opt input[type="radio"] { display: none; }
+  .radio-opt label {
+    display: block; text-align: center; padding: 11px 14px;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+    cursor: pointer; transition: all .2s;
+    text-transform: none; letter-spacing: 0; font-size: 13px;
+    color: rgba(240,237,228,0.75);
+  }
+  .radio-opt input:checked + label { border-color: var(--gold); background: rgba(201,160,32,0.08); color: var(--gold); }
+
+  /* notice */
+  .notice {
+    background: rgba(201,160,32,0.07); border: 1px solid rgba(201,160,32,0.2);
+    border-radius: 10px; padding: 14px 18px;
+    font-size: 13px; color: rgba(201,160,32,0.9); line-height: 1.65; margin-top: 1.25rem;
+  }
+  .notice strong { font-weight: 600; }
+
+  /* footer */
+  .form-footer {
+    padding: 1.5rem 2.5rem; border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .btn-back {
+    background: transparent; border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(240,237,228,0.5); border-radius: 10px; padding: 12px 22px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s; display: none; white-space: nowrap;
+  }
+  .btn-back:hover { border-color: rgba(255,255,255,0.25); color: var(--cream); }
+  .step-count { font-size: 12px; color: rgba(240,237,228,0.35); white-space: nowrap; }
+  .btn-next {
+    background: var(--gold); border: none; color: var(--black); border-radius: 10px;
+    padding: 13px 28px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .2s; margin-left: auto;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .btn-next:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+  .btn-submit {
+    background: var(--gold); border: none; color: var(--black); border-radius: 10px;
+    padding: 13px 28px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .2s; margin-left: auto; display: none; white-space: nowrap;
+  }
+  .btn-submit:hover { background: var(--gold-light); }
+
+  /* success */
+  .success-screen { display: none; flex-direction: column; align-items: center; padding: 3rem 2.5rem; text-align: center; }
+  .success-icon { width: 64px; height: 64px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 1.5rem; color: var(--gold); }
+  .success-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 500; margin-bottom: 10px; }
+  .success-desc { font-size: 14px; color: rgba(240,237,228,0.6); line-height: 1.7; max-width: 380px; }
+  .whatsapp-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 1.5rem; background: #25D366; color: #fff;
+    border: none; border-radius: 10px; padding: 12px 22px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: opacity .2s;
+  }
+  .whatsapp-btn:hover { opacity: .88; }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(16px);  } to { opacity:1; transform:translateY(0); } }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 520px) {
+    body { padding: 1.5rem .75rem 4rem; }
+    .logo-pc { width: 42px; height: 42px; font-size: 16px; }
+    .logo-name { font-size: 11px; letter-spacing: 3px; }
+    .form-header { padding: 1.5rem 1.25rem 1.25rem; }
+    .step-title { font-size: 19px; }
+    .step-desc { font-size: 12px; }
+    .form-body { padding: 1.5rem 1.25rem; }
+    .field-row { grid-template-columns: 1fr; gap: 0; }
+    .radio-opt { min-width: 80px; }
+    .radio-opt label { padding: 10px 8px; font-size: 12px; }
+    .form-footer { padding: 1.25rem; }
+    .btn-back, .btn-next, .btn-submit { padding: 11px 18px; font-size: 12px; }
+    .notice { font-size: 12px; padding: 12px 14px; }
+    .hint { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="logo-area">
+  <div class="logo-pc">PC</div>
+  <div class="logo-name">Presença Certa</div>
+</div>
+
+<div class="form-card">
+
+  <div class="form-header">
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+      <div class="step-dot" id="dot-4"></div>
+      <div class="step-dot" id="dot-5"></div>
+    </div>
+    <div class="step-label" id="step-label">Etapa 1 de 5</div>
+    <div class="step-title" id="step-title">Seu negócio</div>
+    <div class="step-desc"  id="step-desc">Começa por aqui. Quanto mais detalhe você der, mais o site vai refletir quem você é.</div>
+  </div>
+
+  <div class="form-body">
+    <form id="briefingForm" action="https://formspree.io/f/maqapgaw" method="POST">
+
+      <!-- STEP 1 -->
+      <div class="step-panel active" id="step-1">
+        <div class="field">
+          <label>Seu nome completo <span class="req">*</span></label>
+          <input type="text" name="nome" placeholder="Ex: Ana Carolina Lima" required>
+        </div>
+        <div class="field">
+          <label>Nome do negócio / marca <span class="req">*</span></label>
+          <input type="text" name="negocio" placeholder="Ex: Consultório Dra. Ana Lima" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Segmento / área <span class="req">*</span></label>
+            <input type="text" name="segmento" placeholder="Ex: Nutricionista" required>
+          </div>
+          <div class="field">
+            <label>Cidade e bairro <span class="req">*</span></label>
+            <input type="text" name="cidade" placeholder="Ex: Flamengo, RJ" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>WhatsApp <span class="req">*</span></label>
+            <input type="tel" name="whatsapp" placeholder="(21) 99999-9999" required>
+          </div>
+          <div class="field">
+            <label>Instagram <span class="opt">opcional</span></label>
+            <input type="text" name="instagram" placeholder="@seuperfil">
+          </div>
+        </div>
+        <div class="field">
+          <label>E-mail <span class="req">*</span></label>
+          <input type="email" name="email" placeholder="seu@email.com" required>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" id="step-2">
+        <div class="field">
+          <label>Seus principais serviços <span class="req">*</span></label>
+          <textarea name="servicos" placeholder="Liste seus serviços, um por linha. Ex:&#10;Consulta nutricional&#10;Acompanhamento mensal&#10;Plano alimentar personalizado" rows="5" required></textarea>
+          <div class="hint">Mínimo 3, máximo 8 serviços.</div>
+        </div>
+        <div class="field">
+          <label>Serviço principal / carro-chefe <span class="opt">opcional</span></label>
+          <input type="text" name="servico_destaque" placeholder="Ex: Consulta de emagrecimento">
+        </div>
+        <div class="field">
+          <label>Como você atende? <span class="req">*</span></label>
+          <div class="radio-group">
+            <div class="radio-opt"><input type="radio" id="presencial" name="modalidade" value="Presencial"><label for="presencial">Presencial</label></div>
+            <div class="radio-opt"><input type="radio" id="online" name="modalidade" value="Online"><label for="online">Online</label></div>
+            <div class="radio-opt"><input type="radio" id="ambos" name="modalidade" value="Presencial e online"><label for="ambos">Presencial e online</label></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Quem você atende e como ajuda <span class="opt">opcional</span></label>
+          <textarea name="descricao" placeholder="Ex: Atendo mulheres que querem emagrecer com saúde, sem dietas restritivas. Meu método combina reeducação alimentar com acompanhamento semanal..." rows="4"></textarea>
+          <div class="hint">2–3 frases. Vai aparecer na seção "Sobre" do site.</div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" id="step-3">
+        <div class="field">
+          <label>Cor ou paleta do negócio <span class="opt">opcional</span></label>
+          <input type="text" name="cores" placeholder="Ex: azul marinho e dourado, ou rosa e branco">
+          <div class="hint">Se não tiver preferência, deixe em branco — a gente sugere baseado no seu segmento.</div>
+        </div>
+        <div class="field">
+          <label>Sites que você gosta do visual <span class="opt">opcional</span></label>
+          <input type="text" name="referencia_1" placeholder="Cole o link ou descreva o estilo" style="margin-bottom:10px">
+          <input type="text" name="referencia_2" placeholder="Segundo exemplo (opcional)">
+          <div class="hint">Pode ser qualquer site — não precisa ser do mesmo segmento. O que importa é o visual que te agrada. Você também pode descrever: "quero algo clean, preto e branco".</div>
+        </div>
+        <div class="field">
+          <label>Você tem logotipo? <span class="opt">opcional</span></label>
+          <div class="radio-group">
+            <div class="radio-opt"><input type="radio" id="logo_sim" name="tem_logo" value="Sim, tenho logo"><label for="logo_sim">Sim, tenho</label></div>
+            <div class="radio-opt"><input type="radio" id="logo_nao" name="tem_logo" value="Não tenho logo"><label for="logo_nao">Não tenho</label></div>
+          </div>
+        </div>
+        <div class="notice">
+          <strong>Arquivos (logo, fotos):</strong> envie pelo WhatsApp depois de preencher o formulário. A gente te avisa quando chegar nessa etapa.
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-panel" id="step-4">
+        <div class="field">
+          <label>Você tem depoimentos de clientes? <span class="opt">opcional</span></label>
+          <div class="radio-group">
+            <div class="radio-opt"><input type="radio" id="dep_sim" name="tem_depoimentos" value="Sim, tenho depoimentos"><label for="dep_sim">Sim, tenho</label></div>
+            <div class="radio-opt"><input type="radio" id="dep_nao" name="tem_depoimentos" value="Não tenho"><label for="dep_nao">Ainda não</label></div>
+          </div>
+          <div class="hint" style="margin-top:8px">Se tiver, envie pelo WhatsApp: print de conversa, comentário do Instagram ou avaliação do Google.</div>
+        </div>
+        <div class="field">
+          <label>Você tem fotos profissionais? <span class="opt">opcional</span></label>
+          <div class="radio-group">
+            <div class="radio-opt"><input type="radio" id="foto_sim" name="tem_fotos" value="Sim, tenho fotos"><label for="foto_sim">Sim, tenho</label></div>
+            <div class="radio-opt"><input type="radio" id="foto_nao" name="tem_fotos" value="Não tenho fotos"><label for="foto_nao">Não tenho</label></div>
+          </div>
+          <div class="hint" style="margin-top:8px">Sem fotos? A gente gera por IA ou usa foto de perfil. Não tem problema nenhum.</div>
+        </div>
+        <div class="field">
+          <label>Informações extras <span class="opt">opcional</span></label>
+          <textarea name="info_extra" placeholder="Formações, certificações, tempo de experiência, público específico... Qualquer coisa que te diferencie da concorrência." rows="4"></textarea>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step-panel" id="step-5">
+        <div class="field" style="margin-bottom:1.75rem">
+          <label>Ideia de nome para o site <span class="opt">opcional</span></label>
+          <input type="text" name="dominio_sugestao" placeholder="Ex: dranalimanutri, analimanutricao, clinicaanalima">
+          <div class="hint">Vamos verificar a disponibilidade e sugerir variações. Se não tiver ideia, a gente sugere baseado no seu nome ou negócio — não precisa se preocupar com isso agora.</div>
+        </div>
+
+        <div class="field" style="margin-bottom:1.75rem">
+          <label>Preferência de extensão <span class="opt">opcional</span></label>
+          <div class="radio-group">
+            <div class="radio-opt"><input type="radio" id="combr" name="extensao" value=".com.br" checked><label for="combr">.com.br</label></div>
+            <div class="radio-opt"><input type="radio" id="com" name="extensao" value=".com"><label for="com">.com</label></div>
+            <div class="radio-opt"><input type="radio" id="qualquer" name="extensao" value="Tanto faz"><label for="qualquer">Tanto faz</label></div>
+          </div>
+          <div class="hint">.com.br é recomendado para negócios locais — aparece melhor no Google do Brasil e passa mais confiança para o cliente.</div>
+        </div>
+
+        <div class="notice">
+          <strong>Próximo passo após enviar:</strong> envie logo e fotos pelo WhatsApp — a gente te avisa por lá quando chegamos nessa etapa.<br><br>
+          Entregamos seu site em até 3 dias úteis a partir do briefing completo. 🚀
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="success">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Briefing recebido!</div>
+    <div class="success-desc">Obrigado por preencher tudo com cuidado. Vamos começar o seu site agora. Em até 3 dias úteis você recebe o link para aprovação.</div>
+    <a class="whatsapp-btn" href="https://wa.me/5521985252497?text=Oi%20Gabriel%2C%20acabei%20de%20preencher%20o%20briefing%20%F0%9F%98%8A" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Enviar arquivos pelo WhatsApp
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="form-footer" id="form-footer">
+    <button type="button" class="btn-back" id="btn-back" onclick="prevStep()">← Voltar</button>
+    <span class="step-count" id="step-count">1 de 5</span>
+    <button type="button" class="btn-next" id="btn-next" onclick="nextStep()">Próximo →</button>
+    <button type="button" class="btn-submit" id="btn-submit" onclick="submitForm()">Enviar briefing ✓</button>
+  </div>
+
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+  const stepData = [
+    { label:'Etapa 1 de 5', title:'Seu negócio',         desc:'Começa por aqui. Quanto mais detalhe você der, mais o site vai refletir quem você é.' },
+    { label:'Etapa 2 de 5', title:'Seus serviços',        desc:'O que você faz, como faz e para quem faz. Esse é o coração do seu site.' },
+    { label:'Etapa 3 de 5', title:'Visual e referências', desc:'Como você quer que o site pareça. Cores, estilo e referências — tudo opcional.' },
+    { label:'Etapa 4 de 5', title:'Conteúdo',             desc:'Fotos, depoimentos e informações extras. Tudo opcional — a gente resolve o que faltar.' },
+    { label:'Etapa 5 de 5', title:'Domínio do site',      desc:'Qual vai ser o endereço do seu site. Se não tiver ideia, a gente sugere.' },
+  ];
+
+  function updateHeader() {
+    const d = stepData[currentStep - 1];
+    document.getElementById('step-label').textContent = d.label;
+    document.getElementById('step-title').textContent = d.title;
+    document.getElementById('step-desc').textContent  = d.desc;
+    document.getElementById('step-count').textContent = currentStep + ' de ' + totalSteps;
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.className = 'step-dot';
+      if (i === currentStep) dot.classList.add('active');
+      else if (i < currentStep) dot.classList.add('done');
+    }
+    document.getElementById('btn-back').style.display   = currentStep > 1           ? 'block' : 'none';
+    document.getElementById('btn-next').style.display   = currentStep < totalSteps  ? 'flex'  : 'none';
+    document.getElementById('btn-submit').style.display = currentStep === totalSteps ? 'block' : 'none';
+  }
+
+  function nextStep() {
+    const panel = document.getElementById('step-' + currentStep);
+    for (const el of panel.querySelectorAll('[required]')) {
+      if (!el.value.trim()) {
+        el.focus();
+        el.style.borderColor = '#E24B4A';
+        setTimeout(() => el.style.borderColor = '', 2000);
+        return;
+      }
+    }
+    if (currentStep < totalSteps) {
+      document.getElementById('step-' + currentStep).classList.remove('active');
+      currentStep++;
+      document.getElementById('step-' + currentStep).classList.add('active');
+      updateHeader();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 1) {
+      document.getElementById('step-' + currentStep).classList.remove('active');
+      currentStep--;
+      document.getElementById('step-' + currentStep).classList.add('active');
+      updateHeader();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function submitForm() {
+    const form = document.getElementById('briefingForm');
+    fetch(form.action, {
+      method: 'POST', body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    }).then(() => showSuccess()).catch(() => showSuccess());
+  }
+
+  function showSuccess() {
+    document.querySelector('.form-body').style.display = 'none';
+    document.getElementById('form-footer').style.display = 'none';
+    document.getElementById('success').style.display = 'flex';
+    document.getElementById('step-label').textContent = 'Concluído';
+    document.getElementById('step-title').textContent = 'Tudo certo!';
+    document.getElementById('step-desc').textContent  = '';
+    for (let i = 1; i <= totalSteps; i++) document.getElementById('dot-' + i).className = 'step-dot done';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  updateHeader();
+</script>
+</body>
+</html>
